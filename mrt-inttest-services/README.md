@@ -16,8 +16,6 @@ Local desktop
 ./bin/local_it_build.sh
 ```
 
-
-
 ## Images
 
 | Status | Image | Base Image | Input | Description |

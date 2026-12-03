@@ -38,7 +38,7 @@ RUN curl -o "session-manager-plugin.deb" "https://s3.amazonaws.com/session-manag
     dpkg -i session-manager-plugin.deb || echo "Failed to install session-manager-plugin" && \
     rm session-manager-plugin.deb
 
-RUN gem install bundler && bundle update --bundler
+RUN gem install bundler
 
 COPY README.md /README.md
 COPY scripts /
@@ -54,7 +54,7 @@ RUN useradd -u 1001 opendj
 RUN cat /tmp/.bashrc.append >> /root/.bashrc
 
 RUN cd /obj-maint-workflow && \
-    bundle install 
+    bundle install && bundle update --bundler
 
 # Write hello world message
 RUN echo 'Hello World!' > /var/www/html/index.html

@@ -26,7 +26,7 @@ class ObjectAggregator
   def mnemonic_from_path(path)
     keyarr = path.split('/')
     mnemonic = ''
-    mnemonic = keyarr[1] unless keyarr.length < 2
+    mnemonic = keyarr[2] unless keyarr.length < 3
     mnemonic
   end
 
@@ -34,11 +34,12 @@ class ObjectAggregator
     keyarr = path.split('/')
     keyarr.shift
     keyarr.shift
+    keyarr.shift
     key = keyarr.join('/')
     key
   end
 
-  def batch_checkm(key, batcharr)
+  def batch_checkm(mnemonic, key, batcharr)
     buffer = StringIO.new
     buffer << %(#%checkm_0.7
 #%profile | http://uc3.cdlib.org/registry/ingest/manifest/mrt-batch-manifest
@@ -50,7 +51,7 @@ class ObjectAggregator
       batcharr.each_with_index do |batch, index|
         keyindex = "#{key}-#{index+1}"
         csv << [
-          keyindex,
+          "https://#{@cache_bucket}.s3.us-west-2.amazonaws.com/#{workflow_path_mnemonic(mnemonic)}jobs/#{keyindex}.checkm",
           nil,
           nil,
           nil,
@@ -69,6 +70,34 @@ class ObjectAggregator
     buffer.string
   end
 
+  def get_url_json(url)
+    uri = URI.parse(url)
+    response = Net::HTTP.get_response(uri)
+    JSON.parse(response.body)
+  rescue StandardError
+    {}
+  end
+    
+  def get_producer_files(ark)
+    files = []
+    url = "http://inventory:8080/inventory/versions/#{CGI.escape(ark)}?t=json"
+    resp = get_url_json(url).fetch('invv:versionsState', {})
+    nodenum = resp.fetch('invv:node', -1)
+    version = resp.fetch('invv:currentVersion', -1)
+    url = "http://store:8080/store/ingestlink/#{nodenum}/#{CGI.escape(ark)}/#{version}"
+    uri = URI.parse(url)
+    response = Net::HTTP.get_response(uri)
+    response.body.split("\n").each do |line|
+      next if line =~ /^#%/
+      next if line =~ /\/store\/manifest\//
+      files << line.strip
+    end
+    files
+  rescue StandardError => e
+    puts "Error retrieving producer files for ark #{ark}: #{e.message}"
+    []
+  end
+
   def object_checkm(files)
     buffer = StringIO.new
     buffer << %(#%checkm_0.7
@@ -78,20 +107,23 @@ class ObjectAggregator
 #%fields | nfo:fileUrl | nfo:hashAlgorithm | nfo:hashValue | nfo:fileSize | nfo:fileLastModified | nfo:fileName | mrt:mimeType)
     buffer.puts
     CSV.generate(col_sep: '|', row_sep: "\n", force_quotes: false) do |csv|
-      files.each do |file|
-        csv << [
-          file,
-          nil,
-          nil,
-          nil,
-          nil,
-          File.basename(file),
-          nil,
-          nil,
-          nil,
-          nil,
-          nil
-        ]
+      files.each do |ark|
+        get_producer_files(ark).each do |fileline|
+          filearr = fileline.split('|')
+          csv << [
+            filearr[0],
+            nil,
+            nil,
+            nil,
+            nil,
+            filearr[5],
+            nil,
+            nil,
+            nil,
+            nil,
+            nil
+          ]
+        end
       end
       buffer.puts csv.string
     end
@@ -134,7 +166,7 @@ class ObjectAggregator
     @collections.each do |mnemonic, batches|
       batches.each do |key, batcharr|
         batcharr.each_with_index do |batch, index|
-          path = "#{workflow_path_mnemonic(mnemonic)}jobs/#{key}-#{index}.checkm"
+          path = "#{workflow_path_mnemonic(mnemonic)}jobs/#{key}-#{index+1}.checkm"
           if skip_upload
             puts " - Path #{path}"
           else
@@ -147,8 +179,8 @@ class ObjectAggregator
         end
 
         path = "#{workflow_path_mnemonic(mnemonic)}batches/#{key}.checkm"
-        body = batch_checkm(key, batcharr)
-        puts "Generated #{path}"
+        body = batch_checkm(mnemonic,key, batcharr)
+        puts "Generated s3://#{@cache_bucket}/#{path}"
         if skip_upload
           puts
           puts body

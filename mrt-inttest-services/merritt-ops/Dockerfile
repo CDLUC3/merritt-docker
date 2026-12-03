@@ -53,6 +53,9 @@ RUN useradd -u 1001 opendj
 
 RUN cat /tmp/.bashrc.append >> /root/.bashrc
 
+RUN cd /obj-maint-workflow && \
+    bundle install
+
 # Write hello world message
 RUN echo 'Hello World!' > /var/www/html/index.html
 

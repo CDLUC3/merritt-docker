@@ -7,11 +7,20 @@ class ObjectAggregator
   def initialize
     @report_bucket = ENV.fetch('S3REPORT_BUCKET', '')
     @cache_bucket = ENV.fetch('S3CACHE_BUCKET', '')
+    @stack = ENV.fetch('MERRITT_ECS', 'ecs-dev')
     raise 'S3REPORT_BUCKET environment variable not set' if @report_bucket.empty?
     raise 'S3CACHE_BUCKET environment variable not set' if @cache_bucket.empty?
 
     @collections = {}
     @s3_client = Aws::S3::Client.new(region: 'us-west-2')
+  end
+
+  def workflow_path
+    "workflow/#{@stack}/"
+  end
+
+  def workflow_path_mnemonic(mnemonic)
+    "#{workflow_path}#{mnemonic}/"
   end
 
   def mnemonic_from_path(path)
@@ -91,7 +100,7 @@ class ObjectAggregator
   end
 
   def load_collections
-    @s3_client.list_objects_v2(bucket: @report_bucket, prefix: 'workflow/').contents.each do |objpath|
+    @s3_client.list_objects_v2(bucket: @report_bucket, prefix: workflow_path).contents.each do |objpath|
       tags = @s3_client.get_object_tagging(bucket: @report_bucket, key: objpath.key)
         .tag_set.map { |tag| [tag.key, tag.value.to_sym] }.to_h
       next unless tags.fetch('status', :input) == :input
@@ -125,7 +134,7 @@ class ObjectAggregator
     @collections.each do |mnemonic, batches|
       batches.each do |key, batcharr|
         batcharr.each_with_index do |batch, index|
-          path = "workflow/#{mnemonic}/jobs/#{key}-#{index}.checkm"
+          path = "#{workflow_path_mnemonic(mnemonic)}jobs/#{key}-#{index}.checkm"
           if skip_upload
             puts " - Path #{path}"
           else
@@ -137,7 +146,7 @@ class ObjectAggregator
           end
         end
 
-        path = "workflow/#{mnemonic}/batches/#{key}.checkm"
+        path = "#{workflow_path_mnemonic(mnemonic)}batches/#{key}.checkm"
         body = batch_checkm(key, batcharr)
         puts "Generated #{path}"
         if skip_upload

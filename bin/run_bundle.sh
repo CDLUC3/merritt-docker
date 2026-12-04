@@ -28,6 +28,17 @@ bundle install || exit
 bundle update --all || exit
 bundle exec rubocop -A || exit
 
+cd ${ROOTDIR}/mrt-inttest-services/merritt-ops/scripts/obj-maint-workflow
+
+echo
+pwd
+echo '==========='
+echo '  merritt-ops/scripts/obj-maint-workflow'
+echo '==========='
+bundle update --bundler || exit
+bundle install || exit
+bundle update --all || exit
+
 cd ${ROOTDIR}/mrt-integ-tests
 
 echo

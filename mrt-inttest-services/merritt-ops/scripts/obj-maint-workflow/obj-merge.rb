@@ -80,11 +80,8 @@ class ObjectAggregator
     
   def get_producer_files(ark)
     files = []
-    url = "http://inventory:8080/inventory/versions/#{CGI.escape(ark)}?t=json"
-    resp = get_url_json(url).fetch('invv:versionsState', {})
-    nodenum = resp.fetch('invv:node', -1)
-    version = resp.fetch('invv:currentVersion', -1)
-    url = "http://store:8080/store/ingestlink/#{nodenum}/#{CGI.escape(ark)}/#{version}"
+    url = "http://admintool:9292/ops/storage/ingest-checkm?ark=#{ark}"
+    puts url
     uri = URI.parse(url)
     response = Net::HTTP.get_response(uri)
     response.body.split("\n").each do |line|

@@ -37,7 +37,7 @@ COPY --from build /usr/local/bundle /usr/local/bundle
 
 Add and then remove the linux packages that are not needed at runtime.
 
-```
+```dockerfile
 FROM public.ecr.aws/lambda/ruby:3.4
 
 RUN dnf clean all && \

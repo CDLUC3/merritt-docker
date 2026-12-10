@@ -18,7 +18,11 @@ oldbids=$(find /merritt-filesys/ingest/queue -maxdepth 1 -name "bid-*" -mtime +3
 for f in $oldbids
 do
   # compgen is a bash utility that can evaluate wildcards
-  compgen -G "$f/jid-*/producer" > /dev/null || continue
+  pdata=$(compgen -G "$f/jid-*/producer")
+  if [ ! -z $pdata ]; then
+          continue
+  fi
+
   echo "Removing old batch folder: $f"
   rm -rf $f
 done

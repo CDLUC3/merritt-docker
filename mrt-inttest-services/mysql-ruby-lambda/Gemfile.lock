@@ -19,7 +19,7 @@ GEM
     parser (3.3.14.0)
       ast (~> 2.4.1)
       racc
-    prism (2.1.0)
+    prism (2.2.0)
     racc (1.8.1)
     rainbow (3.1.1)
     regexp_parser (2.13.4)
@@ -53,4 +53,4 @@ DEPENDENCIES
   uc3-ssm!
 
 BUNDLED WITH
-  4.1.1
+  4.1.2

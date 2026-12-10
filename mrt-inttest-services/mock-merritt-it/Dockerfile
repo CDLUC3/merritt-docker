@@ -1,8 +1,7 @@
 # Mock ezid and storage service for ingest integration testing
 
-FROM public.ecr.aws/docker/library/ruby:3.4
+FROM public.ecr.aws/docker/library/ruby:3.4 as build
 RUN apt-get update -y -qq && apt-get install -y build-essential libpq-dev nodejs && apt-get -y upgrade
-
 
 # Adding gems
 COPY Gemfile Gemfile
@@ -11,6 +10,12 @@ COPY Gemfile.lock Gemfile.lock
 RUN gem install bundler
 RUN bundle install --jobs 20 --retry 5
 # Adding project files
+
+FROM public.ecr.aws/docker/library/ruby:3.4
+
+RUN apt-get update -y -qq && apt-get -y upgrade
+
+COPY --from=build /usr/local/bundle /usr/local/bundle
 
 COPY *.rb ./
 COPY *.sh ./

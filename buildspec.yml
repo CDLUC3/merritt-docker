@@ -56,7 +56,7 @@ phases:
       fi  
 
     - |
-      docker buildx build --platform linux/amd64,linux/arm64 --push --quiet \
+      docker build --push --quiet \
         -t ${ECR_REGISTRY}/mrt-database \
         mrt-services/mysql
     - |
@@ -92,6 +92,6 @@ phases:
         -t ${ECR_REGISTRY}/mrt-init \
         mrt-services/merritt-init
     - |
-      docker buildx build --platform linux/amd64,linux/arm64  --push --quiet \
+      docker build --push --quiet \
         -t ${ECR_REGISTRY}/callback \
         mrt-services/callback

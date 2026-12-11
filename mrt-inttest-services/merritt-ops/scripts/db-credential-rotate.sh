@@ -1,13 +1,14 @@
 #! /bin/bash
 
 USERMODE=$1
-DBUSER=$(aws ssm get-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-user --query Parameter.Value --output text)
 
 if [[ -z "$USERMODE" ]]
 then
   echo "Usage: $0 <readonly|readwrite|dba|super>"
   exit 1
 fi
+
+DBUSER=$(aws ssm get-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-user --query Parameter.Value --output text) || exit
 
 if [[ "$OPS_MODE" == "readwrite" || "$MERRITT_ECS" == "ecs-dev" ]]
 then

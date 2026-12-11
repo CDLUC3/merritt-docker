@@ -10,7 +10,7 @@ fi
 
 DBUSER=$(aws ssm get-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-user --query Parameter.Value --output text) || exit
 
-if [[ "$OPS_MODE" == "readwrite" || "$MERRITT_ECS" == "ecs-dev" ]]
+if [[ "$OPS_MODE" == "readwrite" ]]
 then
   echo "Resetting database credentials for $DBUSER"
 else

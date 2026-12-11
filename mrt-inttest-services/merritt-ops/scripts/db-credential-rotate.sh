@@ -1,12 +1,7 @@
 #! /bin/bash
 
-if [[ "$OPS_MODE" != "readwrite" || "$MERRITT_ECS" == "ecs-dev" ]]
-then
-  echo "In Stage and Prod, this script should only be run in readwrite mode. Exiting."
-  exit 1
-fi
-
 USERMODE=$1
+DBUSER=$(aws ssm get-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-user --query Parameter.Value --output text)
 
 if [[ -z "$USERMODE" ]]
 then
@@ -14,7 +9,13 @@ then
   exit 1
 fi
 
-DBUSER=$(aws ssm get-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-user --query Parameter.Value --output text)
+if [[ "$OPS_MODE" == "readwrite" || "$MERRITT_ECS" == "ecs-dev" ]]
+then
+  echo "Resetting database credentials for $DBUSER"
+else
+  echo "In Stage and Prod, this script should only be run in readwrite mode. Exiting."
+  exit 1
+fi
 
 if [[ "$DBUSER" == "invro" ]]
 then

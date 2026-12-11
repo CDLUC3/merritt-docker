@@ -88,9 +88,6 @@ services:
     image: ${ECR_REGISTRY}/mrt-smtp
     build:
       context: mrt-smtp
-      platforms:
-      - linux/amd64
-      - linux/arm64
       dockerfile: Dockerfile
       args:
         SES_PARMS: '${SES_PARAMS}'

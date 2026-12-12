@@ -10,13 +10,12 @@ fi
 
 if [[ "$MERRITT_ECS" == "ecs-dev" ]]
 then
-  if [[ "$USERMODE" == "readonly" ]]
-  then
-    echo "No readonly user in dev"
-    exit 1
-  elif [[ "$USERMODE" == "readwrite" ]]
+  if [[ "$USERMODE" == "readwrite" ]]
   then
     echo "Do not reset the readwrite user in dev"
+    exit 1
+  else
+    echo "Other ids do not exist in DEV"
     exit 1
   fi
 fi

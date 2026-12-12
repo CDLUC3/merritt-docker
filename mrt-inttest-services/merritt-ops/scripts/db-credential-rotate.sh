@@ -8,6 +8,25 @@ then
   exit 1
 fi
 
+if [[ "$MERRITT_ECS" == "ecs-dev" ]]
+then
+  if [[ "$USERMODE" == "readonly" ]]
+  then
+    echo "No readonly user in dev"
+    exit 1
+  elif [[ "$USERMODE" == "readwrite" ]]
+  then
+    echo "Do not reset the readwrite user in dev"
+    exit 1
+  else
+    echo "Invalid usermode: $USERMODE"
+    exit 1
+  fi
+  else
+    SSM_ROOT_PATH="/merritt/dev/ecs/"
+  fi
+fi
+
 DBUSER=$(aws ssm get-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-user --query Parameter.Value --output text) || exit
 
 if [[ "$OPS_MODE" == "readwrite" ]]
@@ -41,7 +60,7 @@ then
   aws ssm put-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-user --value $DBUSERROTATE --type String --overwrite || exit
 fi
 
-if [[ "$USERMODE" == "dba" ]]
+if [[ "$USERMODE" == "super" ]]
 then
   OPSMODE_PARAM=super /merritt-mysql.sh -e "alter USER '${DBUSERROTATE}'@'%' IDENTIFIED WITH caching_sha2_password BY '$NEWPASS';" || exit
   aws ssm put-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-password --value $NEWPASS --type SecureString --overwrite || exit

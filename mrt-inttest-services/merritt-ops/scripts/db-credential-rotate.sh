@@ -18,12 +18,6 @@ then
   then
     echo "Do not reset the readwrite user in dev"
     exit 1
-  else
-    echo "Invalid usermode: $USERMODE"
-    exit 1
-  fi
-  else
-    SSM_ROOT_PATH="/merritt/dev/ecs/"
   fi
 fi
 

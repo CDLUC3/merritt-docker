@@ -2,8 +2,8 @@
 
 source ./ecs-helpers.sh
 
-export label="Restart DB Services"
-export statfile="/tmp/restart-db-services-log.txt"
+export label="Restart Cloud Services"
+export statfile="/tmp/restart-cloud-services-log.txt"
 
 task_init
 

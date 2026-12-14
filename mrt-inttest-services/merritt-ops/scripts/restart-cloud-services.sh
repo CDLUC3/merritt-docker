@@ -14,10 +14,10 @@ then
   echo " ==> No services to restart"
 else
   echo " ==> Redeploying Merritt DB Services"
-  service_retag_redeploy store || task_fail
-  service_retag_redeploy audit || task_fail
-  service_retag_redeploy replic || task_fail
-  service_retag_redeploy access || task_fail
+  service_redeploy store || task_fail
+  service_redeploy audit || task_fail
+  service_redeploy replic || task_fail
+  service_redeploy access || task_fail
   sleep 75
 
   echo " ==> Begin Service Wait"

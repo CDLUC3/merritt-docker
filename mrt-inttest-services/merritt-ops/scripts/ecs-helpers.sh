@@ -159,6 +159,7 @@ service_retag_deploy() {
 
 service_redeploy() {
   service=$1
+  escalope_add_block $service 12 "service_redeploy" ""
   echo "POST $(admintool_base)/infra/redeploy/${service}"
   curl --no-progress-meter -X POST $(admintool_base)/infra/ecs/redeploy/${service}
 }

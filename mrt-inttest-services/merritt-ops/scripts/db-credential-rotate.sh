@@ -55,8 +55,10 @@ fi
 
 if [[ "$USERMODE" == "super" ]]
 then
+  aws ssm put-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-password-temp --value $NEWPASS --type SecureString || exit
   OPSMODE_PARAM=super /merritt-mysql.sh -e "alter USER '${DBUSERROTATE}'@'%' IDENTIFIED WITH caching_sha2_password BY '$NEWPASS';" || exit
   aws ssm put-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-password --value $NEWPASS --type SecureString --overwrite || exit
+  aws ssm delete-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-password-temp || exit
 else
   aws ssm put-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-password --value $NEWPASS --type SecureString --overwrite || exit
   OPSMODE_PARAM=super /merritt-mysql.sh -e "alter USER '${DBUSERROTATE}'@'%' IDENTIFIED WITH caching_sha2_password BY '$NEWPASS';" || exit

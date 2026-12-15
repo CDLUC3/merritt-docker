@@ -24,7 +24,7 @@ DBUSER=$(aws ssm get-parameter --name ${SSM_ROOT_PATH}inv/${USERMODE}/db-user --
 
 if [[ "$OPS_MODE" == "readwrite" ]]
 then
-  echo "Resetting database credentials for $DBUSER"
+  echo "Active user $DBUSER, deactivating the user out of rotation"
 else
   echo "In Stage and Prod, this script should only be run in readwrite mode. Exiting."
   exit 1
@@ -50,6 +50,8 @@ fi
 NEWPASS=$(openssl rand -base64 32)
 
 OPSMODE_PARAM=super /merritt-mysql.sh -e "alter USER '${DBUSERROTATE}'@'%' IDENTIFIED WITH caching_sha2_password BY '$NEWPASS';" || exit
+
+echo "Deactivated $DBUSERROTATE and set a new password"
 
 # Confirm that the primary credential is still functional
 OPSMODE_PARAM=$USERMODE /merritt-mysql.sh -e "select user();"

@@ -65,6 +65,13 @@ RUN dnf -y install mariadb105-devel gcc make git && \
 - https://github.com/CDLUC3/mrt-manifest-gen/commit/b74bbba92f13db4218ded088ae573504c7919bd7
 - https://github.com/CDLUC3/merritt-docker/commit/a6bac09e607f55b6050a6cdcfd12862b6883be1d
 - https://github.com/CDLUC3/mrt-dashboard/commit/9f4051f28a165bdf392aca82c4276f9bd8bf4d30
+  - This is a rails image (not just ruby)
+ 
+## Rails Image Mystery
+
+When bundling a rails app, more artifacts seem to be retained within the image.
+
+<img width="1166" height="587" alt="image" src="https://github.com/user-attachments/assets/94b1395b-c19d-45d1-b350-feb7e3f90fbb" />
 
 ## An interesting note about linux package names (according to ChatGPT)
 

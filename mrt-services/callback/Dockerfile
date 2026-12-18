@@ -6,7 +6,7 @@ FROM public.ecr.aws/lambda/ruby:3.4 as build
 
 RUN dnf clean all && \
     dnf -y update && \
-    dnf -y install gcc-c++ make tar patch && \
+    dnf -y install gcc-c++ make && \
     dnf -y upgrade
 
 WORKDIR /var/task

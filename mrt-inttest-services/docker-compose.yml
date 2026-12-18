@@ -48,12 +48,6 @@ services:
       dockerfile: Dockerfile
       args:
         ECR_REGISTRY: ${ECR_REGISTRY}
-  mysql-ruby-lambda:
-    container_name: mysql-ruby-lambda
-    image: ${ECR_REGISTRY}/mysql-ruby-lambda
-    build:
-      context: mysql-ruby-lambda
-      dockerfile: Dockerfile
   reveal-md:
     container_name: reveal-md
     image: ${ECR_REGISTRY}/reveal-md

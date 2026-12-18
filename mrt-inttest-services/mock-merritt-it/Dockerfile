@@ -1,35 +1,40 @@
 # Mock ezid and storage service for ingest integration testing
 
-FROM public.ecr.aws/docker/library/ruby:3.4 as build
-RUN apt-get update -y -qq && \
-apt-get install -y build-essential libpq-dev nodejs && \
-apt-get -y upgrade
+FROM public.ecr.aws/lambda/ruby:3.4 AS build
 
-# Adding gems
-COPY Gemfile Gemfile
-COPY Gemfile.lock Gemfile.lock
+RUN dnf clean all && \
+    dnf -y update && \
+    dnf -y install git gcc-c++ make tar xz zip jq yq && \
+    dnf -y upgrade
 
-RUN gem install bundler
+WORKDIR /app
+
+COPY . /app
+
 RUN bundle install
 
-FROM public.ecr.aws/docker/library/ruby:3.4
+FROM public.ecr.aws/lambda/ruby:3.4
 
-RUN apt-get update -y -qq && apt-get -y upgrade
+RUN dnf clean all && \
+    dnf -y update && \
+    dnf -y upgrade
 
-COPY --from=build /usr/local/bundle /usr/local/bundle
+WORKDIR /app
 
-COPY *.rb ./
-COPY *.sh ./
+COPY --from=build /app /app
+
+COPY *.rb /app
+COPY *.sh /app
 COPY data /data
 COPY *.md /data
 COPY static /data/static
 COPY --from=public.ecr.aws/docker/library/mysql:8.4 /usr/bin/mysql /usr/bin/mysql
 COPY --from=public.ecr.aws/docker/library/mysql:8.4 /usr/bin/mysqldump /usr/bin/mysqldump
 
-RUN ruby generate.rb
+RUN bundle exec ruby generate.rb
 RUN chmod 744 *.sh
 RUN mkdir /audit_replic_data
 RUN touch /audit_replic_data/audit_replic_data.sql
 
 EXPOSE 4567
-CMD ["ruby", "app.rb"]
+ENTRYPOINT ["bundle", "exec", "ruby", "app.rb"]

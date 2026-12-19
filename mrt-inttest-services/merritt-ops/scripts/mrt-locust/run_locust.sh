@@ -1,5 +1,13 @@
 #! /bin/bash
 
+unset PROXY_PATH
+if [[ "$MERRITTURL" == "http://ui:8086" ]]
+then
+  export MERRITTURL="http://$(ui_base)"
+fi
+
+echo "MERRITTURL=$MERRITTURL"
+
 python3 -m venv venv
 source venv/bin/activate
 
